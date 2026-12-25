@@ -1,0 +1,3 @@
+.nav-pills { flex-wrap: wrap; }
+.btn-lg { min-height: 3.5rem; }
+@media print { nav, .alert-success, .navbar { display: none !important; } }

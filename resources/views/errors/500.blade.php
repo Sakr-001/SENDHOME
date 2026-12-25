@@ -1,0 +1,3 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>500</title></head>
+<body><h1>500</h1><p>Something went wrong.</p><a href="/">Home</a></body></html>
