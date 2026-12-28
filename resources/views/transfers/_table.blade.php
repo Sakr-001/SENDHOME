@@ -1,6 +1,6 @@
 <div class="table-responsive">
-<table class="table align-middle">
-    <thead><tr><th>Reference</th><th>Recipient</th><th>USD</th><th>EGP to wallet</th><th>Status</th></tr></thead>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Reference</th><th>Recipient</th><th>USD</th><th>EGP to wallet</th><th>Status</th><th>Date</th></tr></thead>
     <tbody>
     @forelse ($transfers as $transfer)
         <tr>
@@ -8,10 +8,11 @@
             <td>{{ $transfer->recipient->user->name }}</td>
             <td>{{ \App\Services\FeeCalculator::format($transfer->usd_cents) }}</td>
             <td>{{ \App\Services\FeeCalculator::format($transfer->egp_net) }}</td>
-            <td><span class="badge bg-secondary">{{ $transfer->status }}</span></td>
+            <td>@include('partials.status', ['status' => $transfer->status])</td>
+            <td>{{ $transfer->created_at->format('d M Y') }}</td>
         </tr>
     @empty
-        <tr><td colspan="5">No transfers yet.</td></tr>
+        <tr><td colspan="6" class="text-center text-muted py-4">No transactions yet.</td></tr>
     @endforelse
     </tbody>
 </table>

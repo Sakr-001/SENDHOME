@@ -16,7 +16,7 @@ class TransferPolicy
     {
         return $user->role === 'admin'
             || $this->pay($user, $transfer)
-            || $this->confirm($user, $transfer)
+            || ($this->confirm($user, $transfer) && in_array($transfer->status, ['assigned', 'sent', 'completed'], true))
             || $this->send($user, $transfer);
     }
 
@@ -28,6 +28,11 @@ class TransferPolicy
     public function cancel(User $user, Transfer $transfer): bool
     {
         return $user->role === 'admin' || $this->pay($user, $transfer);
+    }
+
+    public function claim(User $user, Transfer $transfer): bool
+    {
+        return $user->role === 'cashier' && $transfer->status === 'usd_received';
     }
 
     public function send(User $user, Transfer $transfer): bool

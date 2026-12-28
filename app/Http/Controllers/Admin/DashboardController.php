@@ -13,9 +13,11 @@ class DashboardController extends Controller
     {
         return view('admin.dashboard', [
             'users' => User::count(),
-            'transfers' => Transfer::count(),
+            'total' => Transfer::count(),
             'volumeCents' => Transfer::whereIn('status', ['sent', 'completed'])->sum('usd_cents'),
             'earnings' => LedgerEntry::where('account', 'platform')->sum('amount'),
+            'byStatus' => Transfer::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'transfers' => Transfer::with('sender', 'recipient.user')->latest('id')->take(8)->get(),
         ]);
     }
 }

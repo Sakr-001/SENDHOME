@@ -7,30 +7,28 @@ use App\Models\LedgerEntry;
 use App\Models\Transfer;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
+/** A cashier picks a paid request. The money is reserved at that moment. */
 class CashierAssigner
 {
     public function __construct(private TransferStatus $status) {}
 
-    /** Returns false if the transfer has to keep waiting. */
-    public function assign(Transfer $transfer, User $by): bool
+    public function claim(Transfer $transfer, User $user): void
     {
-        return DB::transaction(function () use ($transfer, $by) {
+        DB::transaction(function () use ($transfer, $user) {
             $locked = Transfer::lockForUpdate()->findOrFail($transfer->id);
+            $cashier = Cashier::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
 
-            if ($locked->status !== 'usd_received') {
-                return false;
-            }
+            $problem = match (true) {
+                $locked->status !== 'usd_received' => 'This request was already taken or cancelled.',
+                ! $cashier->is_available => 'Set yourself to available first.',
+                $cashier->balance < $locked->egp_net => 'Your balance is too low for this request.',
+                default => null,
+            };
 
-            $cashier = Cashier::where('is_available', true)
-                ->where('balance', '>=', $locked->egp_net)
-                ->whereHas('user', fn ($query) => $query->where('is_active', true))
-                ->orderByDesc('balance')
-                ->lockForUpdate()
-                ->first();
-
-            if (! $cashier) {
-                return false;
+            if ($problem) {
+                throw ValidationException::withMessages(['status' => $problem]);
             }
 
             $cashier->decrement('balance', $locked->egp_net);
@@ -39,16 +37,7 @@ class CashierAssigner
                 'account' => "cashier:{$cashier->id}",
                 'amount' => -$locked->egp_net,
             ]);
-            $this->status->move($locked, 'assigned', $by, ['cashier_id' => $cashier->id]);
-
-            return true;
+            $this->status->move($locked, 'assigned', $user, ['cashier_id' => $cashier->id]);
         });
-    }
-
-    /** Try again for transfers that found no cashier. */
-    public function assignWaiting(User $by): void
-    {
-        Transfer::where('status', 'usd_received')->oldest('id')->get()
-            ->each(fn (Transfer $transfer) => $this->assign($transfer, $by));
     }
 }

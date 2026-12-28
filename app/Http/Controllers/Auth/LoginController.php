@@ -2,39 +2,37 @@
 
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
 
 class LoginController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Login Controller
-    |--------------------------------------------------------------------------
-    |
-    | This controller handles authenticating users for the application and
-    | redirecting them to your home screen. The controller uses a trait
-    | to conveniently provide its functionality to your applications.
-    |
-    */
-
     use AuthenticatesUsers;
 
-    /**
-     * Where to redirect users after login.
-     *
-     * @var string
-     */
-    protected $redirectTo = '/home';
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
         $this->middleware('guest')->except('logout');
         $this->middleware('auth')->only('logout');
+    }
+
+    protected function validateLogin(Request $request): void
+    {
+        $request->validate([
+            'email' => ['required', 'string'],
+            'password' => ['required', 'string'],
+            'role' => ['required', 'in:sender,cashier,recipient,admin'],
+        ]);
+    }
+
+    /** The chosen role must match the account, and blocked users cannot log in. */
+    protected function credentials(Request $request): array
+    {
+        return $request->only('email', 'password') + ['role' => $request->input('role'), 'is_active' => true];
+    }
+
+    protected function authenticated(Request $request, $user)
+    {
+        return redirect()->route($user->role.'.dashboard');
     }
 }

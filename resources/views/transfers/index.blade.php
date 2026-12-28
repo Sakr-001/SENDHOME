@@ -1,18 +1,19 @@
-@extends('layouts.demo')
+@extends('layouts.app')
+@section('title', 'Transactions')
 
-@section('body')
+@section('content')
 <h1>{{ $title }}</h1>
 @if ($filter)
 <form method="GET" class="d-flex gap-2 mb-3">
-    <select name="status" class="form-select w-auto">
+    <select name="status" class="form-select w-auto" aria-label="Status">
         <option value="">All statuses</option>
-        @foreach (["created","usd_received","assigned","sent","completed","cancelled"] as $status)
-            <option value="{{ $status }}" @selected(request("status") === $status)>{{ $status }}</option>
+        @foreach (\App\Models\Transfer::LABELS as $value => $label)
+            <option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>
         @endforeach
     </select>
     <button class="btn btn-outline-primary">Filter</button>
 </form>
 @endif
-@include("transfers._table")
+@include('transfers._table')
 {{ $transfers->links() }}
 @endsection

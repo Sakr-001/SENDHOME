@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTransfer;
 use App\Models\Setting;
 use App\Models\Transfer;
-use App\Services\CashierAssigner;
 use App\Services\FeeCalculator;
 use App\Services\TransferStatus;
 use Illuminate\Http\Request;
@@ -53,22 +52,20 @@ class TransferController extends Controller
         return redirect()->route('transfers.show', $transfer)->with('success', 'Check the amounts, then simulate the payment.');
     }
 
-    public function pay(Request $request, Transfer $transfer, TransferStatus $status, CashierAssigner $assigner)
+    public function pay(Request $request, Transfer $transfer, TransferStatus $status)
     {
         Gate::authorize('pay', $transfer);
 
         $status->move($transfer, 'usd_received', $request->user());
-        $assigned = $assigner->assign($transfer, $request->user());
 
-        return back()->with('success', $assigned ? 'Payment simulated and cashier assigned.' : 'Payment simulated. Waiting for a free cashier.');
+        return back()->with('success', 'Payment simulated. Cashiers can now see your request.');
     }
 
-    public function cancel(Request $request, Transfer $transfer, TransferStatus $status, CashierAssigner $assigner)
+    public function cancel(Request $request, Transfer $transfer, TransferStatus $status)
     {
         Gate::authorize('cancel', $transfer);
 
         $status->move($transfer, 'cancelled', $request->user());
-        $assigner->assignWaiting($request->user());
 
         return back()->with('success', 'Transfer cancelled.');
     }

@@ -12,7 +12,7 @@ class TransferViewController extends Controller
     {
         Gate::authorize('view', $transfer);
 
-        return view('transfers.show', ['transfer' => $transfer->load('recipient.user', 'sender', 'statusLogs')]);
+        return view('transfers.show', ['transfer' => $transfer->load('recipient.user', 'sender', 'cashier.user', 'statusLogs.changedBy', 'ledgerEntries')]);
     }
 
     public function receipt(Transfer $transfer)

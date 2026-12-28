@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Cashier;
 use App\Models\LedgerEntry;
 use App\Models\User;
-use App\Services\CashierAssigner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +16,7 @@ class CashierController extends Controller
         return view('admin.cashiers', ['cashiers' => Cashier::with('user')->get()]);
     }
 
-    public function store(Request $request, CashierAssigner $assigner)
+    public function store(Request $request)
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -37,12 +36,10 @@ class CashierController extends Controller
             LedgerEntry::create(['account' => "cashier:{$cashier->id}", 'amount' => $balance]);
         });
 
-        $assigner->assignWaiting($request->user());
-
         return back()->with('success', 'Cashier added.');
     }
 
-    public function update(Request $request, Cashier $cashier, CashierAssigner $assigner)
+    public function update(Request $request, Cashier $cashier)
     {
         $data = $request->validate([
             'balance' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:10000000'],
@@ -59,8 +56,6 @@ class CashierController extends Controller
 
             $locked->update(['balance' => $balance, 'is_available' => (bool) $data['is_available']]);
         });
-
-        $assigner->assignWaiting($request->user());
 
         return back()->with('success', 'Cashier updated.');
     }

@@ -32,6 +32,10 @@ class TransferFlowTest extends TestCase
         $transfer = Transfer::firstOrFail();
         $this->actingAs($sender)->post("/sender/transfers/{$transfer->id}/pay");
 
+        // the first cashier accepts the request
+        $cashier = Cashier::orderBy('id')->first();
+        $this->actingAs($cashier->user)->post("/cashier/requests/{$transfer->id}/accept");
+
         return $transfer->fresh();
     }
 
