@@ -1,4 +1,12 @@
-# SendHome: cashier remittance simulation
+<p align="center">
+  <img src="public/favicon.svg" alt="SendHome icon" width="96" height="96">
+</p>
+
+<h1 align="center">SendHome</h1>
+
+<p align="center">Cashier remittance simulation</p>
+
+A university web project that simulates a worker abroad sending dollars home, where a local cashier delivers Egyptian pounds to the family's wallet.
 
 > **Simulation only.** No real money, bank, InstaPay or Vodafone Cash is connected. Running a real service like this in Egypt would require Central Bank of Egypt licensing.
 
@@ -54,30 +62,21 @@ flowchart TD
    git clone YOUR_REPO_URL remittance-demo
    cd remittance-demo
    ```
-2. Install packages and create the settings file:
+2. Install packages and create your local settings file:
    ```powershell
    composer install
    npm install
    copy .env.example .env
    php artisan key:generate
    ```
-3. Start MySQL in XAMPP and create a database named `remittance_demo`.
-4. In `.env`, set these lines (remove any `#` in front of them):
-   ```
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=remittance_demo
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-5. Build and run:
+3. Start MySQL in XAMPP, create an empty database, and add your own connection details to your local settings file. Never commit that file.
+4. Create the tables, load the starting data and run:
    ```powershell
    php artisan migrate --seed
    npm run build
    php artisan serve
    ```
-6. Open http://127.0.0.1:8000
+5. Open http://127.0.0.1:8000
 
 ## Running the tests
 ```powershell
@@ -89,24 +88,51 @@ The tests cover page loading for each role, login role matching, fee amounts, th
 ## Project structure
 ```text
 app/
-  Http/Controllers/   Sender, Cashier, Recipient, Admin, Auth
-  Http/Middleware/    EnsureRole
-  Http/Requests/      Form validation
+  Http/
+    Controllers/
+      Admin/          Dashboard, users, cashiers, settings, transfers
+      Auth/           Login with role check
+      Cashier/        Dashboard, waiting requests, sending
+      Recipient/      Incoming money and confirmation
+      Sender/         Dashboard, recipients, transfers
+      PageController, ProfileController, TransferViewController
+    Middleware/       EnsureRole (limits pages by role)
+    Requests/         StoreRecipient, StoreTransfer, SendTransfer
   Models/             User, Recipient, Cashier, Setting, Transfer, StatusLog, LedgerEntry
-  Policies/           Who may access each record
+  Policies/           TransferPolicy, RecipientPolicy
   Services/           FeeCalculator, TransferStatus, CashierAssigner
-database/             Migrations and demo data seeder
-resources/views/      Blade pages
-public/css, public/js Visual styles and interaction
+bootstrap/app.php     Registers the role middleware
+database/
+  migrations/         Table definitions
+  seeders/            Starting data
+public/
+  css/demo.css        Visual styles
+  js/demo.js          Fee preview, dark mode, interactive background
+resources/views/
+  admin/  auth/  cashier/  sender/  public/  profile/
+  transfers/          List, details and receipt
+  layouts/  partials/ Shared page parts
+  errors/             403, 404, 419, 500
 routes/web.php        All addresses
 tests/Feature/        Automated tests
 ```
+
+## Database
+```mermaid
+erDiagram
+    USERS ||--o| CASHIERS : "may be"
+    USERS ||--o{ RECIPIENTS : "adds as sender"
+    USERS ||--o{ TRANSFERS : sends
+    RECIPIENTS ||--o{ TRANSFERS : receives
+    CASHIERS |o--o{ TRANSFERS : handles
+    TRANSFERS ||--o{ STATUS_LOGS : records
+    TRANSFERS ||--o{ LEDGER_ENTRIES : records
+```
+`SETTINGS` holds the exchange rate and fee percentages.
 
 ## Design decisions
 - Money is stored as whole cents and piasters to avoid rounding errors.
 - Each transfer keeps its own rate and fees, so later changes do not alter old receipts.
 - Balance changes use database transactions and row locks.
 - Demo wallet numbers must start with `DEMO-`.
-
-
 

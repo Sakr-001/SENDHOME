@@ -6,14 +6,15 @@
     <title>@yield('title', 'Home') | SendHome demo</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <script>try { document.documentElement.dataset.bsTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap">
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('css/demo.css') }}?v=2">
-    <script src="{{ asset('js/demo.js') }}?v=2" defer></script>
+    <link rel="stylesheet" href="{{ asset('css/demo.css') }}?v=3">
+    <script src="{{ asset('js/demo.js') }}?v=3" defer></script>
 </head>
 <body class="d-flex flex-column min-vh-100">
 <canvas id="bg" aria-hidden="true"></canvas>
-<div class="sim-banner">Simulation: no real money is moved</div>
-<nav class="navbar navbar-expand-lg navbar-dark brand-bar">
+<nav class="navbar navbar-expand-lg navbar-dark brand-bar sticky-top site-nav">
     <div class="container">
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url('/') }}"><img src="{{ asset('favicon.svg') }}" alt="" width="32" height="32" class="logo">SendHome</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Open menu">
@@ -66,6 +67,12 @@
     @yield('content')
 </main>
 
-<footer class="text-center text-muted small py-3 border-top">University project. Not a real money service.</footer>
+<footer class="site-footer mt-4 py-4 small">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span class="d-flex align-items-center gap-2"><img src="{{ asset('favicon.svg') }}" alt="" width="20" height="20"><strong>SendHome</strong></span>
+        
+        <a href="{{ route('how') }}">How it works</a>
+    </div>
+</footer>
 </body>
 </html>

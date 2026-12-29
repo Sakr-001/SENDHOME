@@ -183,3 +183,46 @@ if (typeof document !== 'undefined') {
         if (!calm) loop();
     }
 }
+
+if (typeof document !== 'undefined') {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // A soft light follows the pointer over lifting cards
+    document.querySelectorAll('.lift').forEach(card => card.addEventListener('pointermove', e => {
+        const box = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - box.left}px`);
+        card.style.setProperty('--my', `${e.clientY - box.top}px`);
+    }));
+
+    // Sections appear as you scroll to them
+    const hidden = document.querySelectorAll('[data-reveal]');
+    if (!calm && 'IntersectionObserver' in window) {
+        const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('shown');
+            watcher.unobserve(entry.target);
+        }), { threshold: .15 });
+        hidden.forEach(el => { el.classList.add('reveal'); watcher.observe(el); });
+    }
+
+    // Success messages leave on their own
+    document.querySelectorAll('.alert-success').forEach(alert => setTimeout(() => {
+        alert.classList.add('leaving');
+        setTimeout(() => alert.remove(), 450);
+    }, 5000));
+
+    // Confetti for a completed transfer
+    if (!calm && document.querySelector('[data-status="completed"]')) {
+        const colors = ['#0b6b57', '#2ea88c', '#ffd45a', '#0f7f8c'];
+        for (let i = 0; i < 90; i++) {
+            const piece = document.createElement('span');
+            piece.className = 'confetti';
+            piece.style.left = `${Math.random() * 100}vw`;
+            piece.style.background = colors[i % colors.length];
+            piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+            piece.style.animationDelay = `${Math.random() * .8}s`;
+            piece.addEventListener('animationend', () => piece.remove());
+            document.body.append(piece);
+        }
+    }
+}
